@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160c24">
+<title>Hitster en casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#160c24;--bg2:#24143a;--card:#2f1c4a;--ink:#fff6ea;--mut:#b9a8cf;--acc:#ff4f79;--ok:#3ad69a;--bad:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:400 34px/1.05 'Bowlby One',Inter,sans-serif;margin:8px 0 4px;letter-spacing:.5px}
+h1 span{color:var(--acc)}
+h2{font:800 18px/1.2 Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}
+.box{background:var(--bg2);border-radius:18px;padding:16px;margin:0 0 14px}
+.mut{color:var(--mut);font-size:14px}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:48px;padding:0 18px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#3a2658;color:var(--ink)}
+button.ghost{background:transparent;color:var(--mut);border:1px solid #4a3470}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc531;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1}
+input[type=text],input[type=number]{font:inherit;font-size:16px;width:100%;min-height:46px;border-radius:12px;border:1px solid #4a3470;background:#1c1030;color:var(--ink);padding:0 12px}
+code{background:#1c1030;padding:8px 10px;border-radius:8px;display:block;overflow-wrap:anywhere;font-size:13px;margin:6px 0}
+.team{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid #352250}
+.pl input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.pl.off{opacity:.45}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff6ea;color:#160c24;padding:12px 16px;border-radius:12px;font-weight:600;max-width:90vw;z-index:50;box-shadow:0 8px 30px #0008}
+#dlg{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;z-index:40}
+#dlg .box{max-width:420px;width:100%;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.score{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:1 0 auto;min-width:86px;background:var(--bg2);border-radius:12px;padding:8px 10px;border:2px solid transparent}
+.chip.on{border-color:var(--c)}
+.chip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.chip small{color:var(--mut);font-size:13px;white-space:nowrap}
+.stage{background:radial-gradient(circle at 50% 30%,#3b2160,#24143a 70%);border-radius:22px;padding:18px 16px;text-align:center;margin-bottom:14px}
+.turn{font:400 24px/1.1 'Bowlby One',sans-serif;margin:0 0 12px}
+.disc{width:150px;height:150px;margin:0 auto 14px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1d1d1d 2px 5px);position:relative;box-shadow:0 10px 30px #0008}
+.disc::after{content:'';position:absolute;inset:38%;border-radius:50%;background:var(--c,var(--acc));box-shadow:inset 0 0 0 6px #0003}
+.disc.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reveal{display:flex;gap:14px;align-items:center;text-align:left;background:#fff6ea;color:#160c24;border-radius:16px;padding:12px;margin-bottom:12px}
+.reveal img{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:#ccc}
+.reveal .y{font:400 40px/1 'Bowlby One',sans-serif}
+.reveal .t{font-weight:800;line-height:1.2}
+.reveal .a{font-size:14px;color:#5a4a6e}
+.verdict{font-weight:800;margin:4px 0 12px;font-size:17px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.tl{display:flex;flex-direction:column;gap:6px}
+.gap{min-height:44px;border-radius:12px;border:2px dashed #5a4380;background:transparent;color:var(--mut);font-weight:600}
+.gap.pick{border-style:solid;background:var(--c);color:#160c24;border-color:var(--c)}
+.gap.good{outline:3px solid var(--ok);outline-offset:2px}
+.gap.good:disabled{opacity:1;color:var(--ok);font-weight:800}
+.tcard{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:8px 12px;text-align:left;min-height:auto;font-weight:400;color:var(--ink)}
+.tcard .yy{font:400 22px/1 'Bowlby One',sans-serif;color:#ffc531;flex:none;width:64px}
+.tcard .tt{font-size:14px;line-height:1.25}
+.tcard .tt b{display:block}
+.tlw{position:relative;padding-left:26px;display:flex;flex-direction:column;gap:6px}
+.tlw::before{content:'';position:absolute;left:8px;top:30px;bottom:30px;width:4px;border-radius:2px;background:linear-gradient(to top,#5a4380,#ffc531)}
+.tlw::after{content:'';position:absolute;left:2px;top:16px;border:8px solid transparent;border-top:0;border-bottom:14px solid #ffc531}
+.lbl{font-size:14px;font-weight:800;color:#ffc531;text-align:center;padding:4px 0}
+.lbl.old{color:var(--mut)}
+.bon{display:flex;flex-wrap:wrap;gap:8px}
+.bon button{flex:1 1 120px;background:transparent;color:var(--ink);border:2px solid var(--c)}
+.bon button.on{background:var(--c);color:#160c24}
+.hit{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.hit button{flex:1 1 140px;background:var(--c);color:#160c24}
+.actions{display:grid;gap:10px;margin-top:12px}
+.win{text-align:center;padding:30px 10px}
+.win .big{font:400 40px/1.05 'Bowlby One',sans-serif;color:var(--c);margin:10px 0}
+</style>
+
+<section id="vSetup">
+  <h1>HIT<span>STER</span></h1>
+  <p class="sub">Una pantalla, tus playlists, hasta 5 equipos.</p>
+
+  <div class="box" id="resumeBox" hidden>
+    <h2>Partida guardada</h2>
+    <div class="row"><button id="bResume">Continuar partida</button><button class="ghost" id="bDiscard">Borrar</button></div>
+  </div>
+
+  <div class="box" id="spBox"></div>
+
+  <div class="box">
+    <h2>Equipos</h2>
+    <div id="teams"></div>
+    <div class="row"><button class="sec" id="bAddT">+ Añadir equipo</button></div>
+  </div>
+
+  <div class="box" id="plBox">
+    <h2>Playlists</h2>
+    <div id="pls" class="mut">Conecta Spotify para ver tus playlists.</div>
+  </div>
+
+  <button id="bStart" style="width:100%" disabled>Empezar partida</button>
+  <p class="mut" id="startMsg" style="text-align:center"></p>
+</section>
+
+<section id="vGame" class="hidden">
+  <div class="score" id="score"></div>
+  <div class="stage" id="stage"></div>
+  <div class="box">
+    <h2 id="tlTitle"></h2>
+    <p class="hint" id="tlHint"></p>
+    <div class="tl" id="tl"></div>
+  </div>
+  <button class="ghost" id="bQuit" style="width:100%">Salir al menú (la partida queda guardada)</button>
+</section>
+
+<section id="vEnd" class="hidden"></section>
+
+</main>
+<div id="dlg" class="hidden"><div class="box" id="dlgBox"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+{
+const COLORS=['#ff4f79','#ffc531','#3ad6c5','#a08bff','#ff8a3d'];
+const GOAL=10,MAXTOK=5,MAXT=5,MINT=2;
+const API='https://api.spotify.com/v1',TOKEN='https://accounts.spotify.com/api/token';
+const SCOPES='playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state';
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),4000)}
+function dialog(html,bind){$('#dlgBox').innerHTML=html;$('#dlg').classList.remove('hidden');bind&&bind()}
+function closeDlg(){$('#dlg').classList.add('hidden')}
+function show(v){for(const id of ['vSetup','vGame','vEnd'])$('#'+id).classList.toggle('hidden',id!==v);scrollTo(0,0)}
+
+/* ---------- Spotify auth (PKCE) ---------- */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+  const cid=LS.get('cid');if(!cid)return;
+  const v=b64u(crypto.getRandomValues(new Uint8Array(64)));
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  const st=b64u(crypto.getRandomValues(new Uint8Array(16)));
+  LS.set('pkce',{v,st});
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:REDIRECT,code_challenge_method:'S256',code_challenge:ch,scope:SCOPES,state:st});
+}
+function saveTok(j){const o=LS.get('tok',{});LS.set('tok',{a:j.access_token,r:j.refresh_token||o.r,e:Date.now()+(j.expires_in-60)*1000})}
+async function tokenReq(params){
+  const r=await fetch(TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:LS.get('cid'),...params})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.error||('HTTP '+r.status));
+  saveTok(j);return j.access_token;
+}
+async function handleRedirect(){
+  const p=new URLSearchParams(location.search);
+  if(!p.has('code')&&!p.has('error'))return;
+  history.replaceState(null,'',REDIRECT+location.hash);
+  if(p.has('error')){toast('Spotify no dio permiso ('+p.get('error')+')');return}
+  const pk=LS.get('pkce');
+  if(!pk||pk.st!==p.get('state')){toast('Inicio de sesión caducado, vuelve a conectar');return}
+  try{await tokenReq({grant_type:'authorization_code',code:p.get('code'),redirect_uri:REDIRECT,code_verifier:pk.v});LS.del('pkce')}
+  catch(e){toast('Error al conectar: '+e.message)}
+}
+async function token(){
+  const t=LS.get('tok');if(!t)throw Object.assign(new Error('Sin sesión de Spotify'),{status:401});
+  if(Date.now()<t.e)return t.a;
+  try{return await tokenReq({grant_type:'refresh_token',refresh_token:t.r})}
+  catch(e){LS.del('tok');throw Object.assign(new Error('La sesión de Spotify ha caducado, vuelve a conectar'),{status:401})}
+}
+async function api(path,opt={},tries=0){
+  const tk=await token();
+  const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+tk,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401&&tries<1){const t=LS.get('tok');if(t){t.e=0;LS.set('tok',t)}return api(path,opt,tries+1)}
+  if(r.status===429&&tries<4){await sleep((+(r.headers.get('Retry-After'))||1)*1000);return api(path,opt,tries+1)}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const e=new Error(j?.error?.message||('HTTP '+r.status));e.status=r.status;throw e}
+  return j;
+}
+
+/* ---------- Setup screen ---------- */
+let teamNames=LS.get('teams',['Equipo 1','Equipo 2']);
+let playlists=[],selPl=new Set(LS.get('selPl',[]));
+
+function renderSp(){
+  const cid=LS.get('cid'),tok=LS.get('tok');
+  let h='<h2>Spotify</h2>';
+  if(!cid){
+    h+=`<p class="mut">1. En developer.spotify.com crea una app y en <b>Redirect URIs</b> pega exactamente esta dirección:</p>
+    <code>${esc(REDIRECT)}</code>
+    <div class="row" style="margin-bottom:12px"><button class="sec" id="bCopy">Copiar dirección</button></div>
+    <p class="mut">2. Pega aquí el <b>Client ID</b> de esa app:</p>
+    <input type="text" id="iCid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Client ID">
+    <div class="row" style="margin-top:10px"><button id="bSaveCid">Guardar</button></div>`;
+  }else if(!tok){
+    h+=`<p class="mut">Client ID guardado. Inicia sesión con tu cuenta Premium.</p>
+    <div class="row"><button id="bLogin">Conectar con Spotify</button></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="bResetCid">Cambiar Client ID</button></div>
+    <p class="mut">Dirección de retorno: <code>${esc(REDIRECT)}</code></p>`;
+  }else{
+    h+=`<p class="mut">✓ Conectado. Antes de empezar, abre la app de Spotify, dale al play a cualquier canción, páusala y vuelve aquí.</p>
+    <div class="row"><button class="ghost" id="bLogout">Desconectar</button></div>`;
+  }
+  $('#spBox').innerHTML=h;
+  $('#bCopy')?.addEventListener('click',()=>navigator.clipboard.writeText(REDIRECT).then(()=>toast('Copiada'),()=>toast('Cópiala a mano')));
+  $('#bSaveCid')?.addEventListener('click',()=>{const v=$('#iCid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){toast('El Client ID son 32 letras y números');return}LS.set('cid',v);renderSp()});
+  $('#bLogin')?.addEventListener('click',login);
+  $('#bResetCid')?.addEventListener('click',()=>{LS.del('cid');LS.del('tok');renderSp()});
+  $('#bLogout')?.addEventListener('click',()=>{LS.del('tok');playlists=[];renderSp();renderPls()});
+}
+function renderTeams(){
+  $('#teams').innerHTML=teamNames.map((n,i)=>`<div class="team"><span class="dot" style="background:${COLORS[i]}"></span>
+    <input type="text" data-i="${i}" value="${esc(n)}" maxlength="18">
+    ${teamNames.length>MINT?`<button class="ghost" data-del="${i}" aria-label="Quitar">✕</button>`:''}</div>`).join('');
+  $('#bAddT').disabled=teamNames.length>=MAXT;
+  checkStart();
+}
+$('#teams').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined){teamNames[i]=e.target.value;LS.set('teams',teamNames);checkStart()}});
+$('#teams').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){teamNames.splice(+d.dataset.del,1);LS.set('teams',teamNames);renderTeams()}});
+$('#bAddT').addEventListener('click',()=>{if(teamNames.length<MAXT){teamNames.push('Equipo '+(teamNames.length+1));LS.set('teams',teamNames);renderTeams()}});
+
+async function loadPls(){
+  if(!LS.get('tok'))return renderPls();
+  $('#pls').textContent='Cargando playlists…';
+  try{
+    let me=null;try{me=await api('/me')}catch(e){}
+    let url='/me/playlists?limit=50',out=[];
+    while(url){const j=await api(url);out.push(...(j.items||[]).filter(Boolean));url=j.next}
+    playlists=out.map(p=>({id:p.id,name:p.name,n:(p.items||p.tracks||{}).total??'?',mine:!me||p.owner?.id===me.id||p.collaborative}));
+    playlists.sort((a,b)=>b.mine-a.mine);
+  }catch(e){$('#pls').textContent='No se pudieron cargar: '+e.message;if(e.status===401)renderSp();return}
+  renderPls();
+}
+function renderPls(){
+  if(!LS.get('tok')){$('#pls').textContent='Conecta Spotify para ver tus playlists.';checkStart();return}
+  if(!playlists.length){$('#pls').textContent='No hay playlists.';checkStart();return}
+  $('#pls').innerHTML=playlists.map(p=>`<label class="pl ${p.mine?'':'off'}"><input type="checkbox" value="${esc(p.id)}" ${selPl.has(p.id)&&p.mine?'checked':''} ${p.mine?'':'disabled'}>
+    <span><b>${esc(p.name)}</b><br><span class="mut">${p.mine?esc(p.n)+' canciones':'No es tuya: cópiala a una playlist tuya'}</span></span></label>`).join('');
+  checkStart();
+}
+$('#pls').addEventListener('change',e=>{if(e.target.type==='checkbox'){e.target.checked?selPl.add(e.target.value):selPl.delete(e.target.value);LS.set('selPl',[...selPl]);checkStart()}});
+function chosenPls(){return playlists.filter(p=>p.mine&&selPl.has(p.id))}
+function checkStart(){$('#bStart').disabled=!(LS.get('tok')&&chosenPls().length&&teamNames.filter(n=>n.trim()).length>=MINT)}
+
+/* ---------- Tracks & years ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s-\s.*$/,'').replace(/[\(\[].*?[\)\]]/g,'').replace(/[^a-z0-9]/g,'');
+const cleanQ=s=>String(s||'').replace(/\s-\s.*$/,'').replace(/[\(\[].*?[\)\]]/g,'').replace(/"/g,'').trim();
+function toCard(t){
+  const im=t.album?.images||[];
+  return{id:t.id,uri:t.uri,name:t.name,artists:(t.artists||[]).map(a=>a.name).join(', '),a0:t.artists?.[0]?.name||'',
+    img:(im[1]||im[0])?.url||'',base:+(t.album?.release_date||'').slice(0,4)||null,year:null};
+}
+async function loadTracks(pid){
+  let url=`/playlists/${pid}/items?limit=50`,out=[];
+  try{await api(url)}catch(e){if(e.status===404)url=`/playlists/${pid}/tracks?limit=50`;else throw e}
+  while(url){
+    const j=await api(url);
+    for(const it of j.items||[]){const t=it?.item||it?.track;if(t&&t.type==='track'&&!t.is_local&&t.uri&&t.id)out.push(toCard(t))}
+    url=j.next;
+  }
+  return out;
+}
+async function resolveYear(c){
+  const fix=LS.get('fix',{});if(fix[c.id])return fix[c.id];
+  const cache=LS.get('ycache',{});if(cache[c.id])return cache[c.id];
+  let y=c.base||9999;
+  try{
+    const q=`track:${cleanQ(c.name)} artist:${c.a0}`;
+    const j=await api('/search?'+new URLSearchParams({q,type:'track',limit:10}));
+    const nt=norm(c.name),na=norm(c.a0);
+    for(const r of j?.tracks?.items||[]){
+      if(!r||norm(r.name)!==nt||!(r.artists||[]).some(a=>norm(a.name)===na))continue;
+      const ry=+(r.album?.release_date||'').slice(0,4);
+      if(ry>1900&&ry<y)y=ry;
+    }
+  }catch(e){if(e.status===401)throw e}
+  if(y===9999)return null;
+  cache[c.id]=y;LS.set('ycache',cache);return y;
+}
+
+/* ---------- Game state ---------- */
+let S=LS.get('game',null),ui={hitTeam:null};
+if(S?.cur&&typeof S.cur.bonus==='boolean')S.cur.bonus=S.cur.bonus?S.turn:null;
+const save=()=>LS.set('game',S);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+async function nextCard(){
+  while(S.deck.length){const c=S.deck.pop();c.year=await resolveYear(c);if(c.year)return c}
+  return null;
+}
+$('#bStart').addEventListener('click',async()=>{
+  const b=$('#bStart'),msg=$('#startMsg');b.disabled=true;
+  try{
+    const seen=new Set(),deck=[];
+    for(const p of chosenPls()){msg.textContent='Leyendo «'+p.name+'»…';
+      for(const c of await loadTracks(p.id))if(!seen.has(c.id)){seen.add(c.id);deck.push(c)}}
+    const teams=teamNames.map((n,i)=>({name:n.trim()||'Equipo '+(i+1),color:COLORS[i],cards:[],tokens:1})).filter(t=>t.name);
+    if(deck.length<teams.length+5){msg.textContent='Hay muy pocas canciones ('+deck.length+'). Elige más playlists.';b.disabled=false;return}
+    S={teams,deck:shuffle(deck),turn:0,cur:null,winner:null};
+    msg.textContent='Repartiendo cartas iniciales…';
+    for(const t of S.teams){const c=await nextCard();if(c)t.cards.push(c)}
+    msg.textContent='';
+    await newTurn();
+  }catch(e){msg.textContent='Error: '+e.message;b.disabled=false;if(e.status===401)renderSp()}
+});
+async function newTurn(){
+  const c=await nextCard();
+  if(!c){endGame();return}
+  S.cur={card:c,pick:null,hit:[],revealed:false,bonus:null,playing:false};ui.hitTeam=null;
+  save();show('vGame');render();play(0);
+}
+function endGame(){
+  const max=Math.max(...S.teams.map(t=>t.cards.length));
+  S.winner=S.teams.findIndex(t=>t.cards.length===max);save();renderEnd();
+}
+
+/* ---------- Playback ---------- */
+async function deviceId(){
+  const j=await api('/me/player/devices');const ds=j?.devices||[];
+  return(ds.find(d=>d.is_active)||ds.find(d=>d.type==='Smartphone')||ds[0])?.id||null;
+}
+function noDevice(){
+  dialog(`<h2>No encuentro tu Spotify</h2><p class="mut">Abre la app de Spotify, dale al play a cualquier canción, páusala y vuelve aquí.</p>
+  <div class="row"><button id="dRetry">Reintentar</button><button class="ghost" id="dClose">Cerrar</button></div>`,()=>{
+    $('#dRetry').onclick=()=>{closeDlg();play(0)};$('#dClose').onclick=closeDlg});
+}
+async function play(pos){
+  try{const id=await deviceId();if(!id){noDevice();return}
+    await api('/me/player/play?device_id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({uris:[S.cur.card.uri],position_ms:pos})});
+    S.cur.playing=true;S.cur.started=true;save();render();
+  }catch(e){playErr(e)}
+}
+async function togglePlay(){
+  try{
+    if(S.cur.playing){await api('/me/player/pause',{method:'PUT'});S.cur.playing=false}
+    else{if(!S.cur.started)return play(0);const id=await deviceId();if(!id){noDevice();return}
+      await api('/me/player/play?device_id='+encodeURIComponent(id),{method:'PUT'});S.cur.playing=true}
+    save();render();
+  }catch(e){playErr(e)}
+}
+function playErr(e){
+  if(e.status===404)noDevice();
+  else if(e.status===403)toast('Spotify rechazó la orden. ¿Es una cuenta Premium?');
+  else if(e.status===401){toast(e.message);show('vSetup');renderSp()}
+  else toast('No se pudo reproducir: '+e.message);
+}
+
+/* ---------- Rules ---------- */
+const active=()=>S.teams[S.turn];
+function okGap(team,gap,y){const c=team.cards;return(gap===0||c[gap-1].year<=y)&&(gap===c.length||y<=c[gap].year)}
+function winnerIdx(){
+  const y=S.cur.card.year,t=active();
+  if(okGap(t,S.cur.pick,y))return S.turn;
+  const h=S.cur.hit.find(h=>okGap(t,h.gap,y));
+  return h?h.team:null;
+}
+function gapOwner(g){if(S.cur.pick===g)return S.turn;const h=S.cur.hit.find(h=>h.gap===g);return h?h.team:null}
+
+/* ---------- Game render ---------- */
+function render(){
+  const T=active(),cur=S.cur;
+  document.documentElement.style.setProperty('--c',T.color);
+  $('#score').innerHTML=S.teams.map((t,i)=>`<div class="chip ${i===S.turn?'on':''}" style="--c:${t.color}">
+    <b style="color:${t.color}">${esc(t.name)}</b><small>${t.cards.length}/${GOAL} cartas · ${'●'.repeat(t.tokens)}${'○'.repeat(MAXTOK-t.tokens)}</small></div>`).join('');
+
+  let st=`<p class="turn" style="color:${T.color}">Turno de ${esc(T.name)}</p>`;
+  if(!cur.revealed){
+    st+=`<div class="disc ${cur.playing?'spin':''}" style="--c:${T.color}"></div>
+    <div class="row"><button class="sec" id="bPlay">${cur.playing?'⏸ Pausa':'▶ Reproducir'}</button><button class="sec" id="bAgain">↺ Desde el principio</button></div>
+    <p class="mut" style="margin:10px 0 0">No miréis las notificaciones del móvil: ahí sale el título.</p>`;
+  }else{
+    const c=cur.card,w=winnerIdx();
+    st+=`<div class="reveal">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><div class="y">${esc(c.year)}</div><div class="t">${esc(c.name)}</div><div class="a">${esc(c.artists)}</div></div></div>`;
+    st+=w===null?`<p class="verdict bad">Nadie acierta. La carta se descarta.</p>`
+      :w===S.turn?`<p class="verdict ok">¡${esc(T.name)} acierta y se la queda!</p>`
+      :`<p class="verdict ok" style="color:${S.teams[w].color}">¡Hitster! ${esc(S.teams[w].name)} roba la carta.</p>`;
+    st+=`<div class="actions">
+      <p class="mut" style="margin:0">¿Quién ha acertado título y artista? (+1 ficha)</p>
+      <div class="bon">${S.teams.map((t,i)=>`<button data-b="${i}" class="${cur.bonus===i?'on':''}" style="--c:${t.color}" ${cur.bonus!==i&&t.tokens>=MAXTOK?'disabled':''}>${cur.bonus===i?'✓ ':''}${esc(t.name)}</button>`).join('')}</div>
+      <div class="row"><button class="ghost" id="bFix">Corregir año</button><button class="ghost" id="bPP">${cur.playing?'⏸ Pausa':'▶ Seguir'}</button></div>
+      <button id="bNext">Siguiente turno</button></div>`;
+  }
+  $('#stage').innerHTML=st;
+
+  const cards=T.cards;
+  $('#tlTitle').textContent='Línea de '+T.name;
+  let hint;
+  if(cur.revealed)hint='Toca una carta si su año está mal.';
+  else if(ui.hitTeam!==null)hint=S.teams[ui.hitTeam].name+': elige un hueco libre para tu Hitster.';
+  else if(cur.pick===null)hint='Toca el hueco donde creéis que va la canción.';
+  else hint='¿Alguien hace Hitster? Si no, revelad la carta.';
+  $('#tlHint').textContent=hint;
+
+  const yc=cur.revealed?cur.card.year:null,n=cards.length;
+  const gapTxt=g=>n===0?'Colocar aquí':g===n?'Después de '+cards[n-1].year:g===0?'Antes de '+cards[0].year:'Entre '+cards[g-1].year+' y '+cards[g].year;
+  let h='<div class="lbl">▲ Año más reciente</div><div class="tlw">';
+  for(let g=n;g>=0;g--){
+    const o=gapOwner(g),good=cur.revealed&&okGap(T,g,yc);
+    if(!cur.revealed||o!==null||good){
+      let txt=gapTxt(g);
+      if(o!==null)txt=esc(S.teams[o].name)+(o!==S.turn?' · Hitster':'')+' · '+txt;
+      if(good&&o===null)txt='Aquí iba ('+yc+')';
+      else if(good)txt='✓ '+txt;
+      h+=`<button class="gap ${o!==null?'pick':''} ${good?'good':''}" data-g="${g}" style="${o!==null?'--c:'+S.teams[o].color:''}" ${cur.revealed?'disabled':''}>${txt}</button>`;
+    }
+    if(g>0){const c=cards[g-1];h+=`<button class="tcard" data-c="${g-1}"><span class="yy">${esc(c.year)}</span><span class="tt"><b>${esc(c.name)}</b>${esc(c.artists)}</span></button>`}
+  }
+  h+='</div><div class="lbl old">▼ Año más antiguo</div>';
+  $('#tl').innerHTML=h;
+
+  if(!cur.revealed&&cur.pick!==null){
+    const can=S.teams.map((t,i)=>({t,i})).filter(({t,i})=>i!==S.turn&&t.tokens>0&&!cur.hit.some(h=>h.team===i));
+    let x='';
+    if(ui.hitTeam!==null)x=`<div class="actions"><button class="ghost" id="bHitCancel">Cancelar Hitster</button></div>`;
+    else{
+      if(can.length&&cur.hit.length<cards.length)x+=`<div class="hit">${can.map(({t,i})=>`<button data-h="${i}" style="--c:${t.color}">¡Hitster! ${esc(t.name)}</button>`).join('')}</div>`;
+      x+=`<div class="actions"><button id="bReveal">Revelar carta</button></div>`;
+    }
+    $('#tl').insertAdjacentHTML('beforeend',x);
+  }
+}
+$('#stage').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.dataset.b!==undefined){
+    const i=+btn.dataset.b,cur=S.cur;
+    if(cur.bonus!==null&&S.teams[cur.bonus])S.teams[cur.bonus].tokens=Math.max(0,S.teams[cur.bonus].tokens-1);
+    if(cur.bonus===i)cur.bonus=null;
+    else if(S.teams[i].tokens<MAXTOK){cur.bonus=i;S.teams[i].tokens++}
+    else cur.bonus=null;
+    save();render();return;
+  }
+  const id=btn.id;if(!id)return;
+  if(id==='bPlay'||id==='bPP')togglePlay();
+  else if(id==='bAgain')play(0);
+  else if(id==='bFix')fixYear(S.cur.card);
+  else if(id==='bNext')commit();
+});
+$('#tl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||S.cur.revealed&&!b.dataset.c)return;
+  const cur=S.cur;
+  if(b.dataset.c!==undefined){fixYear(active().cards[+b.dataset.c]);return}
+  if(b.dataset.g!==undefined){
+    const g=+b.dataset.g;
+    if(ui.hitTeam!==null){
+      if(gapOwner(g)!==null){toast('Ese hueco ya está ocupado');return}
+      cur.hit.push({team:ui.hitTeam,gap:g});S.teams[ui.hitTeam].tokens--;ui.hitTeam=null;
+    }else if(!cur.hit.length)cur.pick=g;
+    else{toast('Ya hay Hitster: no se puede cambiar el hueco');return}
+    save();render();return;
+  }
+  if(b.dataset.h!==undefined){ui.hitTeam=+b.dataset.h;render();return}
+  if(b.id==='bHitCancel'){ui.hitTeam=null;render()}
+  else if(b.id==='bReveal'){cur.revealed=true;save();render();scrollTo({top:0,behavior:'smooth'})}
+});
+function fixYear(c){
+  dialog(`<h2>Corregir año</h2><p class="mut">${esc(c.name)} · ${esc(c.artists)}</p>
+    <input type="number" id="iYear" inputmode="numeric" value="${esc(c.year)}" min="1900" max="2100">
+    <div class="row" style="margin-top:12px"><button id="dOk">Guardar</button><button class="ghost" id="dNo">Cancelar</button></div>`,()=>{
+    $('#dNo').onclick=closeDlg;
+    $('#dOk').onclick=()=>{
+      const y=+$('#iYear').value;if(!(y>=1900&&y<=2100)){toast('Año no válido');return}
+      const fix=LS.get('fix',{});fix[c.id]=y;LS.set('fix',fix);
+      for(const t of S.teams){for(const k of t.cards)if(k.id===c.id)k.year=y;t.cards.sort((a,b)=>a.year-b.year)}
+      if(S.cur.card.id===c.id)S.cur.card.year=y;
+      closeDlg();save();render();
+    }});
+}
+async function commit(){
+  const w=winnerIdx();
+  if(w!==null){const t=S.teams[w];t.cards.push(S.cur.card);t.cards.sort((a,b)=>a.year-b.year);
+    if(t.cards.length>=GOAL){S.winner=w;save();try{await api('/me/player/pause',{method:'PUT'})}catch(e){}renderEnd();return}}
+  S.turn=(S.turn+1)%S.teams.length;
+  $('#bNext')&&($('#bNext').disabled=true);
+  try{await newTurn()}catch(e){playErr(e);$('#bNext')&&($('#bNext').disabled=false)}
+}
+function renderEnd(){
+  const w=S.teams[S.winner];
+  $('#vEnd').innerHTML=`<div class="win" style="--c:${w.color}"><h1>HIT<span>STER</span></h1><p class="big">¡Gana ${esc(w.name)}!</p>
+    <div class="box" style="text-align:left">${[...S.teams].sort((a,b)=>b.cards.length-a.cards.length).map(t=>`<p><b style="color:${t.color}">${esc(t.name)}</b> · ${t.cards.length} cartas</p>`).join('')}</div>
+    <button id="bAgainGame" style="width:100%">Nueva partida</button></div>`;
+  show('vEnd');
+  $('#bAgainGame').onclick=()=>{LS.del('game');S=null;goSetup()};
+}
+$('#bQuit').addEventListener('click',goSetup);
+$('#bResume').addEventListener('click',()=>{if(S.winner!==null&&S.winner!==undefined)renderEnd();else{show('vGame');render()}});
+$('#bDiscard').addEventListener('click',()=>{LS.del('game');S=null;$('#resumeBox').hidden=true});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+
+function goSetup(){show('vSetup');$('#resumeBox').hidden=!(S&&S.cur);renderSp();renderTeams();loadPls()}
+
+(async()=>{await handleRedirect();goSetup()})();
+}
+</script>
+</body>
+</html>
